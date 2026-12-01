@@ -41,14 +41,24 @@ async function processMarkdown(markdownContent: string) {
 }
 
 const processedContent = await processMarkdown(content);
+const parsedDate = frontmatter.date ? new Date(frontmatter.date) : null;
+const postDate = parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate : null;
 ---
 
-<Page title={frontmatter.title} description={frontmatter.description}>
-  {
-    frontmatter.date && (
-      <time>{new Date(frontmatter.date).toLocaleDateString()}</time>
-    )
-  }
+<Page title={`${frontmatter.title ?? "post"} | anyrobert`} description={frontmatter.description ?? frontmatter.title ?? ""}>
+  <article>
+    <header class="post-head">
+      {
+        postDate && (
+          <time datetime={postDate.toISOString()}>
+            {new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" }).format(postDate)}
+          </time>
+        )
+      }
+    </header>
 
-  <div set:html={processedContent} />
+    <div class="prose" set:html={processedContent} />
+
+    <a class="back" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/`}>← todos os posts</a>
+  </article>
 </Page>

@@ -1,6 +1,6 @@
 ---
 import BaseHead from "../components/BaseHead.astro";
-
+import SiteHeader from "../components/SiteHeader.astro";
 
 type Props = {
   title: string;
@@ -10,16 +10,18 @@ type Props = {
 const { title, description } = Astro.props;
 ---
 
-<html lang="en">
+<!doctype html>
+<html lang="pt-BR">
   <head>
     <BaseHead title={title} description={description} />
   </head>
 
-  <body class="dark:bg-gray-900 dark:text-white">
-    <main class="container m-4">
-      <article>
+  <body>
+    <div class="shell">
+      <SiteHeader />
+      <main>
         <slot />
-      </article>
-    </main>
+      </main>
+    </div>
   </body>
 </html>

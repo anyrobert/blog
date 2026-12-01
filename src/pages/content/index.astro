@@ -1,5 +1,6 @@
 ---
-import BaseHead from "../../components/BaseHead.astro";
+import Page from "../../layouts/Page.astro";
+import PostList from "../../components/PostList.astro";
 
 import { SITE_TITLE, SITE_DESCRIPTION } from "../../consts";
 import { loadMarkdowns } from "../../../load-md";
@@ -12,37 +13,10 @@ const markdowns = await loadMarkdowns({
 });
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-  </head>
-  <body class="dark:bg-gray-900 dark:text-white">
-    <main class="container m-4">
-      <section>
-        <ul>
-          {
-            markdowns.map((markdown) => (
-              <li>
-                <a href={`/blog/content/${markdown.slug}/`}>
-                  {markdown.frontmatter?.heroImage && (
-                    <img
-                      width={720}
-                      height={360}
-                      src={markdown.frontmatter?.heroImage}
-                      alt={markdown.frontmatter?.title}
-                    />
-                  )}
-                  <h4 class="title">{markdown.frontmatter?.title}</h4>
-                  <p class="date">
-                    <time>{markdown.frontmatter?.date}</time>
-                  </p>
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
-    </main>
-  </body>
-</html>
+<Page title={`${SITE_TITLE} | posts`} description={SITE_DESCRIPTION}>
+  <header class="post-head">
+    <h1>posts</h1>
+  </header>
+
+  <PostList posts={markdowns} />
+</Page>

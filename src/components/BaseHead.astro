@@ -1,6 +1,4 @@
 ---
-// Import the global.css file here so that it is included on
-// all pages through the use of the <BaseHead /> component.
 import "../styles/global.css";
 
 interface Props {
@@ -9,40 +7,68 @@ interface Props {
   image?: string;
 }
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-
-const { title, description, image = "/blog-placeholder-1.jpg" } = Astro.props;
+const { title, description, image = `${base}/og.jpg` } = Astro.props;
+const imageURL = new URL(image, Astro.site);
 ---
 
-<!-- Global Metadata -->
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<link rel="icon" type="image/svg+xml" href="/blog/favicon.svg" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="generator" content={Astro.generator} />
 
-<!-- Font preloads -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet" />
 
-<!-- Canonical URL -->
+<link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+<link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)" />
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const colors = { light: "#f4f1ea", dark: "#0b0b0b" };
+    const media = matchMedia("(prefers-color-scheme: dark)");
+    const stored = () => {
+      try {
+        return localStorage.getItem("theme");
+      } catch {
+        return null;
+      }
+    };
+    const apply = (theme) => {
+      root.dataset.theme = theme;
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+        m.removeAttribute("media");
+        m.content = colors[theme];
+      });
+    };
+    window.__setTheme = (theme) => {
+      try {
+        localStorage.setItem("theme", theme);
+      } catch {}
+      apply(theme);
+    };
+    apply(stored() || (media.matches ? "dark" : "light"));
+    media.addEventListener("change", () => {
+      if (!stored()) apply(media.matches ? "dark" : "light");
+    });
+  })();
+</script>
+
+<link rel="preload" href={`${base}/fonts/rubik-latin.woff2`} as="font" type="font/woff2" crossorigin />
+<link rel="alternate" type="application/rss+xml" title="anyrobert" href={`${base}/rss.xml`} />
+
 <link rel="canonical" href={canonicalURL} />
 
-<!-- Primary Meta Tags -->
 <title>{title}</title>
-<meta name="title" content={title} />
 <meta name="description" content={description} />
 
-<!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
-<meta property="og:url" content={Astro.url} />
+<meta property="og:url" content={canonicalURL} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image, Astro.url)} />
+<meta property="og:image" content={imageURL} />
 
-<!-- Twitter -->
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image, Astro.url)} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageURL} />

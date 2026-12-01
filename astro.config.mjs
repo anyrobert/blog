@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { loadMarkdowns } from "./load-md";
 
 export default defineConfig({
-  site: "https://anyrobert.github.io",
+  site: "https://anyrobert.com",
   base: "blog",
   integrations: [sitemap()],
   vite: {

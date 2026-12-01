@@ -1,9 +1,11 @@
 ---
-import BaseHead from "../components/BaseHead.astro";
-
+import Page from "../layouts/Page.astro";
+import PostList from "../components/PostList.astro";
 
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
 import { loadMarkdowns } from "../../load-md";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 
 const markdowns = await loadMarkdowns({
   source: import.meta.env.MARKDOWN_SOURCE || "local",
@@ -11,28 +13,27 @@ const markdowns = await loadMarkdowns({
   githubRepoUrl: import.meta.env.REPO_URL || "",
   githubToken: import.meta.env.PAT,
 });
-
-const featuredMarkdowns = markdowns.slice(0, 3);
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-  </head>
-  <body class="dark:bg-gray-900 dark:text-white">
-    <main class="container m-4">
-      <section>
-        {
-          featuredMarkdowns.map((markdown) => (
-            <div>
-              <h2>{markdown.frontmatter?.title}</h2>
-              <p>{markdown.frontmatter?.description}</p>
-              <a href={`/blog/content/${markdown.slug}`}>Ler mais</a>
-            </div>
-          ))
-        }
-      </section>
-    </main>
-  </body>
-</html>
+<Page title={`${SITE_TITLE} | blog`} description={SITE_DESCRIPTION}>
+  <section class="hero">
+    <picture>
+      <source type="image/avif" srcset={`${base}/img/desk-800.avif 800w, ${base}/img/desk-1344.avif 1344w`} sizes="(max-width: 44rem) 100vw, 41.5rem" />
+      <source type="image/webp" srcset={`${base}/img/desk-800.webp 800w, ${base}/img/desk-1344.webp 1344w`} sizes="(max-width: 44rem) 100vw, 41.5rem" />
+      <img
+        src={`${base}/img/desk-800.jpg`}
+        srcset={`${base}/img/desk-800.jpg 800w, ${base}/img/desk-1344.jpg 1344w`}
+        sizes="(max-width: 44rem) 100vw, 41.5rem"
+        width="1344"
+        height="756"
+        alt=""
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
+    <h1>blog</h1>
+    <p>{SITE_DESCRIPTION}</p>
+  </section>
+
+  <PostList posts={markdowns} />
+</Page>

@@ -1,0 +1,41 @@
+---
+type Post = {
+  slug: string;
+  frontmatter?: Record<string, any>;
+};
+
+type Props = {
+  posts: Post[];
+};
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const format = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric" });
+
+const toDate = (value: unknown) => {
+  if (!value) return null;
+  const date = new Date(value as string);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const posts = Astro.props.posts
+  .map((post) => ({ ...post, date: toDate(post.frontmatter?.date) }))
+  .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0));
+---
+
+{
+  posts.length === 0 ? (
+    <p class="empty">Nenhum post ainda.</p>
+  ) : (
+    <ul class="posts">
+      {posts.map((post) => (
+        <li>
+          <a href={`${base}/content/${post.slug}/`}>
+            <h2>{post.frontmatter?.title ?? post.slug}</h2>
+            {post.date && <time datetime={post.date.toISOString()}>{format.format(post.date)}</time>}
+            {post.frontmatter?.description && <p>{post.frontmatter.description}</p>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
