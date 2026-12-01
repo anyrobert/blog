@@ -1,4 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Rubik&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-family);
+}
 
 :root {
   --font-family: "Rubik", sans-serif;

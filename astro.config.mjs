@@ -1,16 +1,15 @@
 import { defineConfig } from "astro/config";
-import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
+import tailwindcss from "@tailwindcss/vite";
 
 import { loadMarkdowns } from "./load-md";
-
-import tailwind from "@astrojs/tailwind";
 
 export default defineConfig({
   site: "https://anyrobert.github.io",
   base: "blog",
-  integrations: [mdx(), sitemap(), tailwind()],
+  integrations: [sitemap()],
   vite: {
+    plugins: [tailwindcss()],
     define: {
       MD_SOURCE: JSON.stringify(process.env.MD_SOURCE || "local"),
     },
